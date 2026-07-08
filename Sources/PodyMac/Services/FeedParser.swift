@@ -41,7 +41,7 @@ final class FeedParser: NSObject, XMLParserDelegate {
         parser.delegate = delegate
         parser.shouldProcessNamespaces = false
         guard parser.parse() || !delegate.feed.title.isEmpty else {
-            throw NSError(domain: "Pody.FeedParser", code: 1,
+            throw NSError(domain: "PodyMac.FeedParser", code: 1,
                           userInfo: [NSLocalizedDescriptionKey: "Could not parse podcast feed."])
         }
         return delegate.feed

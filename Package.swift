@@ -2,12 +2,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "Pody",
+    name: "PodyMac",
     platforms: [.macOS(.v15)],
     targets: [
         .executableTarget(
-            name: "Pody",
-            path: "Sources/Pody",
+            name: "PodyMac",
+            path: "Sources/PodyMac",
             swiftSettings: [.swiftLanguageMode(.v5)]
         )
     ]

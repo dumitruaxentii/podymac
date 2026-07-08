@@ -1,15 +1,16 @@
 import SwiftUI
 
 @main
-struct PodyApp: App {
+struct PodyMacApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     init() {
+        AppInfo.migrateSupportDirectoryIfNeeded()
         PlayerEngine.shared.start()
     }
 
     var body: some Scene {
-        Window("Pody", id: "main") {
+        Window(AppInfo.displayName, id: "main") {
             ContentView()
                 .environmentObject(Library.shared)
                 .environmentObject(PlayerEngine.shared)

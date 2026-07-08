@@ -30,7 +30,7 @@ struct ListenNowView: View {
                     }
                     Section("Latest Episodes") {
                         if latest.isEmpty {
-                            Text("You're all caught up 🎉")
+                            Text("You're all caught up")
                                 .foregroundStyle(.secondary)
                                 .padding(.vertical, 12)
                         }
@@ -57,7 +57,7 @@ struct ListenNowView: View {
                 .font(.system(size: 64))
                 .symbolRenderingMode(.hierarchical)
                 .foregroundStyle(Theme.accent)
-            Text("Welcome to Pody")
+            Text("Welcome to \(AppInfo.displayName)")
                 .font(.largeTitle.weight(.bold))
             Text("Subscribe to your first show to get started.")
                 .foregroundStyle(.secondary)

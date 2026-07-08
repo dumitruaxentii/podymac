@@ -84,7 +84,7 @@ struct DiscoverView: View {
                     .onSubmit { subscribeToURL() }
                 Button("Add") { subscribeToURL() }
                     .buttonStyle(.borderedProminent)
-                    .disabled(feedURLText.trimmingCharacters(in: .whitespaces).isEmpty)
+                    .disabled(feedURLText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
         }
         .padding(14)
@@ -103,7 +103,7 @@ struct DiscoverView: View {
     }
 
     private func subscribeToURL() {
-        let url = feedURLText.trimmingCharacters(in: .whitespaces)
+        let url = feedURLText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !url.isEmpty else { return }
         subscribe(feedURL: url)
         feedURLText = ""

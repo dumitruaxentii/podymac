@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/icon.png" width="128" alt="Pody icon">
+  <img src="docs/icon.png" width="128" alt="PodyMac icon">
 </p>
 
-<h1 align="center">Pody</h1>
+<h1 align="center">PodyMac</h1>
 
 <p align="center">
   A fast, native macOS podcast player — built with Swift and SwiftUI.<br>
@@ -28,12 +28,12 @@
 
 **Requirements:** macOS 15+ on Apple Silicon.
 
-1. Download `Pody.app.zip` from the [latest release](../../releases/latest) and unzip it
-2. Move `Pody.app` to your Applications folder
+1. Download `PodyMac.app.zip` from the [latest release](../../releases/latest) and unzip it
+2. Move `PodyMac.app` to your Applications folder
 3. First launch: right-click the app → **Open**. If macOS still blocks it, go to
    **System Settings → Privacy & Security** and click **Open Anyway**, or run:
    ```sh
-   xattr -dr com.apple.quarantine /Applications/Pody.app
+   xattr -dr com.apple.quarantine /Applications/PodyMac.app
    ```
    (The app is open source but not notarized with a paid Apple developer certificate,
    so Gatekeeper is cautious with the downloaded copy. Building from source avoids this entirely.)
@@ -43,24 +43,35 @@
 Only the Xcode **Command Line Tools** are required — no Xcode:
 
 ```sh
-git clone https://github.com/dumitruaxentii/pody.git
-cd pody
-./scripts/build-app.sh          # produces build/Pody.app
+git clone https://github.com/dumitruaxentii/podymac.git
+cd podymac
+./scripts/build-app.sh          # produces build/PodyMac.app
 ./scripts/build-app.sh install  # or: build and install to /Applications
 ```
 
 The shipped app is ~2.5 MB with zero third-party dependencies.
 
+## GitHub releases
+
+This repository includes GitHub Actions for CI and tagged releases:
+
+```sh
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+Pushing a `v*` tag builds `PodyMac.app`, zips it as `PodyMac.app.zip`, and attaches it to a GitHub release.
+
 ## Architecture
 
-- `Sources/Pody/Models` — `Podcast` / `Episode` value types (Codable structs)
-- `Sources/Pody/Services`
-  - `Library` — single source of truth; JSON-persisted (debounced) to `~/Library/Application Support/Pody/`
+- `Sources/PodyMac/Models` — `Podcast` / `Episode` value types (Codable structs)
+- `Sources/PodyMac/Services`
+  - `Library` — single source of truth; JSON-persisted (debounced) to `~/Library/Application Support/PodyMac/`
   - `PlayerEngine` — AVPlayer wrapper, Now Playing/remote commands, queue auto-advance
   - `DownloadManager` — episode downloads with progress
   - `FeedParser` — RSS 2.0 + iTunes namespace parser (XMLParser)
   - `SearchService` — iTunes Search API + top charts
-- `Sources/Pody/Views` — SwiftUI: sidebar navigation, Listen Now, Discover, show pages, Up Next, Downloads, player bar, full player, mini player
+- `Sources/PodyMac/Views` — SwiftUI: sidebar navigation, Listen Now, Discover, show pages, Up Next, Downloads, player bar, full player, mini player
 - `scripts/make-icon.swift` — the app icon, drawn programmatically with Core Graphics
 
 > Persistence is a JSON store rather than SwiftData because the SwiftData `@Model`

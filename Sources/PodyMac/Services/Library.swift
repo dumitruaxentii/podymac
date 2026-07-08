@@ -13,8 +13,7 @@ final class Library: ObservableObject {
     private var saveTask: Task<Void, Never>?
 
     private static let storeURL: URL = {
-        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Pody", isDirectory: true)
+        let dir = AppInfo.supportDirectoryURL
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir.appendingPathComponent("library.json")
     }()
@@ -127,10 +126,10 @@ final class Library: ObservableObject {
 
     private static func fetchFeed(url: String) async throws -> ParsedFeed {
         guard let feedURL = URL(string: url), feedURL.scheme?.hasPrefix("http") == true else {
-            throw NSError(domain: "Pody", code: 2, userInfo: [NSLocalizedDescriptionKey: "Invalid feed URL."])
+            throw NSError(domain: "PodyMac", code: 2, userInfo: [NSLocalizedDescriptionKey: "Invalid feed URL."])
         }
         var request = URLRequest(url: feedURL)
-        request.setValue("Pody/1.0", forHTTPHeaderField: "User-Agent")
+        request.setValue(AppInfo.userAgent, forHTTPHeaderField: "User-Agent")
         let (data, _) = try await URLSession.shared.data(for: request)
         return try FeedParser.parse(data: data)
     }

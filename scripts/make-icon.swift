@@ -1,4 +1,4 @@
-// Renders the Pody app icon (1024x1024 PNG) with Core Graphics.
+// Renders the PodyMac app icon (1024x1024 PNG) with Core Graphics.
 // Usage: swift scripts/make-icon.swift <output.png>
 import AppKit
 

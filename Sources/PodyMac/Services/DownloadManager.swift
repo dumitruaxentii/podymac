@@ -11,8 +11,8 @@ final class DownloadManager: NSObject, ObservableObject {
     private var tasks: [String: URLSessionDownloadTask] = [:]
 
     nonisolated static let downloadsDirectory: URL = {
-        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Pody/Downloads", isDirectory: true)
+        let base = AppInfo.supportDirectoryURL
+            .appendingPathComponent("Downloads", isDirectory: true)
         try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
         return base
     }()

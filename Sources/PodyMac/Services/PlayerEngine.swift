@@ -62,6 +62,7 @@ final class PlayerEngine: ObservableObject {
     private let player = AVPlayer()
     private var timeObserver: Any?
     private var lastSavedPosition: TimeInterval = 0
+    private var hasStarted = false
 
     private init() {
         let forward = UserDefaults.standard.double(forKey: "skipForward")
@@ -73,6 +74,8 @@ final class PlayerEngine: ObservableObject {
     }
 
     func start() {
+        guard !hasStarted else { return }
+        hasStarted = true
         setupRemoteCommands()
         setupTimeObserver()
         NotificationCenter.default.addObserver(
