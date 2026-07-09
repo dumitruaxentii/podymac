@@ -32,8 +32,9 @@ final class DownloadManager: NSObject, ObservableObject {
             // The completion handler runs off the main thread and the temp file is
             // deleted when it returns, so move the file here and hop to main after.
             var savedName: String?
-            if let tempURL, error == nil {
-                let ext = (response?.suggestedFilename as NSString?)?.pathExtension ?? ""
+            if let tempURL, error == nil, Self.isSuccessful(response) {
+                let suggestedExt = (response?.suggestedFilename as NSString?)?.pathExtension ?? ""
+                let ext = suggestedExt.isEmpty ? url.pathExtension : suggestedExt
                 let fileName = uid.sha256Prefix + "." + (ext.isEmpty ? "mp3" : ext)
                 let destination = DownloadManager.downloadsDirectory.appendingPathComponent(fileName)
                 try? FileManager.default.removeItem(at: destination)
@@ -48,6 +49,11 @@ final class DownloadManager: NSObject, ObservableObject {
         tasks[uid] = task
         observeProgress(of: task, uid: uid)
         task.resume()
+    }
+
+    private nonisolated static func isSuccessful(_ response: URLResponse?) -> Bool {
+        guard let http = response as? HTTPURLResponse else { return response != nil }
+        return (200..<300).contains(http.statusCode)
     }
 
     func cancelDownload(for episode: Episode) {

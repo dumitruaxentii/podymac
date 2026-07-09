@@ -51,10 +51,10 @@ struct PodyMacApp: App {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    @MainActor
     func applicationWillTerminate(_ notification: Notification) {
-        Task { @MainActor in
-            Library.shared.saveNow()
-        }
+        PlayerEngine.shared.prepareForTermination()
+        Library.shared.saveNow()
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {

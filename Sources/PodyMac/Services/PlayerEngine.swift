@@ -100,7 +100,8 @@ final class PlayerEngine: ObservableObject {
         currentTime = episode.playbackPosition
         lastSavedPosition = episode.playbackPosition
 
-        if episode.playbackPosition > 5, episode.playbackPosition < episode.duration - 5 {
+        if episode.playbackPosition > 5,
+           episode.duration <= 0 || episode.playbackPosition < episode.duration - 5 {
             player.seek(to: CMTime(seconds: episode.playbackPosition, preferredTimescale: 600))
         }
         player.playImmediately(atRate: rate)
@@ -152,6 +153,10 @@ final class PlayerEngine: ObservableObject {
         } else {
             stop()
         }
+    }
+
+    func prepareForTermination() {
+        savePosition(force: true)
     }
 
     // MARK: - Internals

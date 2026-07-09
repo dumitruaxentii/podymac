@@ -11,6 +11,7 @@ struct DiscoverView: View {
     @State private var showingAddFeed = false
     @State private var feedURLText = ""
     @State private var errorMessage: String?
+    @State private var searchTask: Task<Void, Never>?
 
     private var subscribedFeeds: Set<String> { Set(library.podcasts.map(\.feedURL)) }
 
@@ -44,7 +45,11 @@ struct DiscoverView: View {
         .searchable(text: $searchText, placement: .toolbar, prompt: "Search podcasts")
         .onSubmit(of: .search) { runSearch() }
         .onChange(of: searchText) { _, newValue in
-            if newValue.isEmpty { results = [] }
+            if newValue.isEmpty {
+                searchTask?.cancel()
+                isSearching = false
+                results = []
+            }
         }
         .toolbar {
             Button {
@@ -111,12 +116,27 @@ struct DiscoverView: View {
     }
 
     private func runSearch() {
-        let term = searchText.trimmingCharacters(in: .whitespaces)
+        let term = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !term.isEmpty else { return }
+        searchTask?.cancel()
         isSearching = true
-        Task {
-            defer { isSearching = false }
-            results = (try? await SearchService.search(term: term)) ?? []
+        searchTask = Task {
+            do {
+                let searchResults = try await SearchService.search(term: term)
+                guard !Task.isCancelled else { return }
+                await MainActor.run {
+                    guard searchText.trimmingCharacters(in: .whitespacesAndNewlines) == term else { return }
+                    results = searchResults
+                    isSearching = false
+                }
+            } catch {
+                guard !Task.isCancelled else { return }
+                await MainActor.run {
+                    guard searchText.trimmingCharacters(in: .whitespacesAndNewlines) == term else { return }
+                    results = []
+                    isSearching = false
+                }
+            }
         }
     }
 }

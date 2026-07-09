@@ -17,14 +17,14 @@ enum SearchService {
             URLQueryItem(name: "term", value: term),
             URLQueryItem(name: "limit", value: "30"),
         ]
-        let (data, _) = try await URLSession.shared.data(from: components.url!)
+        let data = try await fetchData(from: components.url!)
         return try decodeResults(from: data)
     }
 
     /// Fetches the top-charts podcasts (US) and resolves their feed URLs.
     static func topCharts(limit: Int = 20) async throws -> [SearchResult] {
         let chartsURL = URL(string: "https://rss.applemarketingtools.com/api/v2/us/podcasts/top/\(limit)/podcasts.json")!
-        let (data, _) = try await URLSession.shared.data(from: chartsURL)
+        let data = try await fetchData(from: chartsURL)
         struct Charts: Decodable {
             struct Feed: Decodable {
                 struct Entry: Decodable { let id: String }
@@ -37,11 +37,24 @@ enum SearchService {
 
         var components = URLComponents(string: "https://itunes.apple.com/lookup")!
         components.queryItems = [URLQueryItem(name: "id", value: ids.joined(separator: ","))]
-        let (lookupData, _) = try await URLSession.shared.data(from: components.url!)
+        let lookupData = try await fetchData(from: components.url!)
         let results = try decodeResults(from: lookupData)
         // Preserve chart order.
         let order = Dictionary(uniqueKeysWithValues: ids.enumerated().map { ($1, $0) })
         return results.sorted { (order[String($0.id)] ?? .max) < (order[String($1.id)] ?? .max) }
+    }
+
+    private static func fetchData(from url: URL) async throws -> Data {
+        let (data, response) = try await URLSession.shared.data(from: url)
+        guard let http = response as? HTTPURLResponse else { return data }
+        guard (200..<300).contains(http.statusCode) else {
+            throw NSError(
+                domain: "PodyMac.SearchService",
+                code: http.statusCode,
+                userInfo: [NSLocalizedDescriptionKey: "Server returned HTTP \(http.statusCode)."]
+            )
+        }
+        return data
     }
 
     private static func decodeResults(from data: Data) throws -> [SearchResult] {

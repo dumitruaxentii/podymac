@@ -111,10 +111,10 @@ final class Library: ObservableObject {
     }
 
     private func merge(parsed: ParsedFeed, feedURL: String) {
-        let existingUIDs = Set(episodes.lazy.filter { $0.feedURL == feedURL }.map(\.uid))
+        var seenUIDs = Set(episodes.lazy.filter { $0.feedURL == feedURL }.map(\.uid))
         for item in parsed.episodes {
             let uid = "\(feedURL)|\(item.guid)"
-            guard !existingUIDs.contains(uid) else { continue }
+            guard seenUIDs.insert(uid).inserted else { continue }
             episodes.append(Episode(
                 uid: uid, feedURL: feedURL, guid: item.guid, title: item.title,
                 about: item.about.strippedHTML, audioURL: item.audioURL,
@@ -130,8 +130,20 @@ final class Library: ObservableObject {
         }
         var request = URLRequest(url: feedURL)
         request.setValue(AppInfo.userAgent, forHTTPHeaderField: "User-Agent")
-        let (data, _) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await URLSession.shared.data(for: request)
+        try validateHTTPResponse(response)
         return try FeedParser.parse(data: data)
+    }
+
+    private static func validateHTTPResponse(_ response: URLResponse) throws {
+        guard let http = response as? HTTPURLResponse else { return }
+        guard (200..<300).contains(http.statusCode) else {
+            throw NSError(
+                domain: "PodyMac",
+                code: http.statusCode,
+                userInfo: [NSLocalizedDescriptionKey: "Server returned HTTP \(http.statusCode)."]
+            )
+        }
     }
 
     // MARK: - Up Next queue
@@ -200,6 +212,8 @@ final class Library: ObservableObject {
     }
 
     func saveNow() {
+        saveTask?.cancel()
+        saveTask = nil
         let store = Store(podcasts: podcasts, episodes: episodes)
         if let data = try? JSONEncoder().encode(store) {
             try? data.write(to: Self.storeURL, options: .atomic)
